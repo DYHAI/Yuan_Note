@@ -55,7 +55,7 @@ Yuan_Note 是一款运行在 Q1、T1 Pro 等家庭机器人上的语音备忘录
    │
    ▼
 机器人平台 ASR
-robot.capture_utterance(...) / wait("asr")
+robot.capture_utterance(...) / wait("asr_heard") + get_asr_result()
    │  返回转写文本
    ▼
 Yuan_Note Skill
@@ -86,7 +86,7 @@ Yuan_Note Skill
 **当前已实现**
 
 - 主循环会反复调用机器人平台 ASR：`robot.capture_utterance(timeout)`。
-- 缺少该接口时兼容 `robot.wait("asr", timeout)`。
+- 缺少该接口时兼容 `robot.wait("asr_heard", timeout)` 并调用 `robot.get_asr_result()` 获取最终转写文本。
 - 可以识别“提醒我”“记一下”“记录一下”“备忘一下”“别忘了”等口语线索。
 - 没有时间的叮嘱作为普通清单项保存，不虚构时间。
 - 记录成功后通过 TTS 给出反馈并执行挥手确认动作。
@@ -142,7 +142,7 @@ Yuan_Note Skill
 **当前已实现**
 
 - 默认陪伴模式和提醒守护模式会定期查询 SQLite 中的到期事项，约每 20 秒检查一次。
-- 到期后通过 TTS 播报“提醒时间到了：{任务}”。
+- 到期后通过 TTS 播报“主人，请你{任务}好不好。”，例如“主人，请你喝咖啡好不好。”。
 - 播报成功后写入 `reminded_at`，避免同一事项反复提醒。
 - 提醒后调用 Q1 “挥手”或 T1 Pro “右手挥手”作为确认反馈。
 - 提醒逻辑由机器人本地驱动，不依赖 iPad 保持前台。
@@ -174,7 +174,7 @@ Yuan_Note Skill
 | 能力 | 状态 | 说明 |
 | --- | --- | --- |
 | 启动后循环听取语音 | 已实现 | 会话最长 8 小时，需手动启动 |
-| 平台 ASR 转写接入 | 已实现 | `capture_utterance` / `wait("asr")` |
+| 平台 ASR 转写接入 | 已实现 | `capture_utterance` / `wait("asr_heard") + get_asr_result()` |
 | 保存原始录音文件 | 未实现 | 当前只保存转写文本 |
 | 全天候后台热词监听 | 未实现 | 受 Skill 生命周期限制 |
 | 中文时间与待办解析 | 已实现 | 覆盖你提供的两个示例 |
