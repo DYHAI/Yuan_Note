@@ -657,7 +657,11 @@ def run_companion(model):
             if action == "exit":
                 break
         else:
-            wait_seconds(min(POLL_SECONDS, max(0.03, deadline - time.monotonic())))
+            # Keep listening continuously. Previously this branch slept for
+            # POLL_SECONDS after every 8-second ASR timeout, leaving a long
+            # window where the built-in assistant answered and Yuan_Note
+            # never received the user's command.
+            wait_seconds(0.05)
     say("Yuan Note 本次运行结束。")
 
 
